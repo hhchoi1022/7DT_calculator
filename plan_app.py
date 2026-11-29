@@ -53,8 +53,6 @@ def plan_frame(req: phase2.RequestFile, plans: dict, dates: list, sim_rows: dict
                          'cadence (d)': s.cadence, 'Exptime (s)': t.exptime, 'Total exptime (h)': round((t.exptime or 0) * s.count * s.epochs * max(t.n_orders, 1) / 3600, 2),
                          'With overhead (h)': round(p.planned_h, 2), 'Requested frames': t.nframes,
                          'P(all epochs)': sim.get('p_complete') if s.enabled else None, 'Epochs expected': sim.get('epochs_done_mean') if s.enabled else None,
-                         'First epoch (10–90 %)': f"{sim['first_10']} – {sim['first_90']}" if sim.get('first_10') and s.enabled else '',
-                         'Last epoch (50 %)': sim.get('last_50', '') if s.enabled else '', 'Last epoch (90 %)': sim.get('last_90', '') if s.enabled else '',
                          ('Expected observation nights' if sim_rows else 'Assumed observation nights'): nights, 'Status': 'not scheduled' if not s.enabled else p.status, 'Note': s.note,
                          'obs_window_start': t.window_starts_text.replace('T', ' '), 'obs_window_end': t.window_ends_text.replace('T', ' '), 'Requester_note': t.note})
     return pd.DataFrame(rows)
@@ -189,8 +187,8 @@ def project_view(req: phase2.RequestFile, tables: dict, plans: dict, grid: vis.S
         st.subheader('Expected observation dates')
         fixed_text = '; '.join(f'{name} ({n} tiles around {tile}, ' + (f'every {cad} d' if cad else 'every clear night') + ')' for name, n, tile, cad in sim['fixed'])
         st.caption(f'From {SIM_RUNS} simulated runs of the whole programme with {SIM_BAD_WEATHER:.0%} of the nights lost to weather at random; the fixed programmes '
-                   f'({fixed_text}) take their time first, then every scheduled target in order of urgency. P(all epochs) = share of runs in which all epochs of the row were observed; '
-                   'the dates are percentiles over the runs. The colour below is the probability of an observation on that night.')
+                   f'({fixed_text}) take their time first, then every scheduled target in order of urgency. P(all epochs) = share of runs in which all epochs of the row were observed. '
+                   'The colour below is the probability of an observation on that night.')
         keys = [p.key for j in range(len(req.targets)) for p in phase2.plans_of(plans, req, j) if p.settings.enabled]
         if keys:
             labels = [f'{plans[k].target.display}' + (f' part {plans[k].part}' if len(phase2.plans_of(plans, req, plans[k].j)) > 1 else '') for k in keys]
