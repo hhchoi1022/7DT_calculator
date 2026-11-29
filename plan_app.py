@@ -47,7 +47,8 @@ def plan_frame(req: phase2.RequestFile, plans: dict, dates: list, sim_rows: dict
             s = p.settings
             nights = ', '.join(dates[i].isoformat() for i in np.flatnonzero(p.placed))
             sim = (sim_rows or {}).get(p.key, {})
-            rows.append({'Target': t.display, 'Part': f'{p.part}/{len(parts)}' if len(parts) > 1 else '', 'Type': t.target_type, 'Mode': t.mode_text,
+            rows.append({'Target': t.display, 'Part': f'{p.part}/{len(parts)}' if len(parts) > 1 else '', 'Type': t.target_type,
+                         'RA (°)': None if t.ra is None else round(t.ra, 5), 'Dec (°)': None if t.dec is None else round(t.dec, 5), 'Mode': t.mode_text,
                          'obs_starttime': s.start_text.replace('T', ' '), 'obs_endtime': s.end_text.replace('T', ' '), 'count': s.count, 'target_epoch': s.epochs,
                          'cadence (d)': s.cadence, 'Exptime (s)': t.exptime, 'Total exptime (h)': round((t.exptime or 0) * s.count * s.epochs * max(t.n_orders, 1) / 3600, 2),
                          'With overhead (h)': round(p.planned_h, 2), 'Requested frames': t.nframes,
@@ -176,7 +177,8 @@ def project_view(req: phase2.RequestFile, tables: dict, plans: dict, grid: vis.S
     program_note_block(req, folder, admin, prefix)
     df = plan_frame(req, plans, dates, sim['rows'] if sim else None)
     st.dataframe(df, hide_index=True, width='stretch', height=min(60 + 36 * len(df), 480),
-                 column_config={'Total exptime (h)': st.column_config.NumberColumn(format='%.2f'), 'With overhead (h)': st.column_config.NumberColumn(format='%.2f'),
+                 column_config={'RA (°)': st.column_config.NumberColumn(format='%.5f'), 'Dec (°)': st.column_config.NumberColumn(format='%.5f'),
+                                'Total exptime (h)': st.column_config.NumberColumn(format='%.2f'), 'With overhead (h)': st.column_config.NumberColumn(format='%.2f'),
                                 'Exptime (s)': st.column_config.NumberColumn(format='%g'), 'P(all epochs)': st.column_config.NumberColumn(format='%.2f'),
                                 'Epochs expected': st.column_config.NumberColumn(format='%.1f')})
     st.download_button('Download this plan (CSV)', data=df.to_csv(index=False).encode(), file_name=f'7dt_plan_{req.key}.csv', mime='text/csv', key=f'{prefix}_csv_{req.key}')
