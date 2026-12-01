@@ -8,18 +8,24 @@ from sevendt_calc import config, modebuild
 
 def test_build_mode_validation_and_json():
     filtinfo = config.load_filtinfo()
-    seq = {'7DT01': ['g', 'm400'], '7DT02': ['g', 'm425'], '7DT03': ['m386', 'g']}
+    # filters actually installed in the live configuration (the wheels change over time)
+    def medium(unit):
+        return next(f for f in filtinfo[unit] if f.startswith('m'))
+    f1, f2, f3 = medium('7DT01'), medium('7DT02'), medium('7DT03')
+    assert all('g' in filtinfo[u] for u in ('7DT01', '7DT02', '7DT03'))
+    seq = {'7DT01': ['g', f1], '7DT02': ['g', f2], '7DT03': [f3, 'g']}
     built = modebuild.build_mode('Spec', 'my mode!', seq, filtinfo)
     assert built.name == 'my_mode' and built.file_name == 'my_mode.specmode'
     assert not built.errors and any('Units without a filter' in w for w in built.warnings)
     assert built.obsmode.units == ['7DT01', '7DT02', '7DT03'] and built.obsmode.filter_multiplicity()['g'] == 3
     text = built.to_json()
-    assert text.startswith('{\n    "7DT01": ["g", "m400"],\n') and '"7DT16": []' in text
+    assert text.startswith(f'{{\n    "7DT01": ["g", "{f1}"],\n') and '"7DT16": []' in text
     import json
-    assert json.loads(text)['7DT03'] == ['m386', 'g']
+    assert json.loads(text)['7DT03'] == [f3, 'g']
     assert json.loads(built.to_json(include_empty=False)).keys() == {'7DT01', '7DT02', '7DT03'}
-    bad = modebuild.build_mode('Color', 'c', {'7DT01': ['m425'], '7DT02': ['g', None, '']}, filtinfo)
-    assert bad.errors and 'm425 not installed' in bad.errors[0] and bad.filters_by_unit['7DT02'] == ['g']
+    missing = next(f for f in ('m425', 'm400', 'm875', 'm650') if f not in filtinfo['7DT01'])
+    bad = modebuild.build_mode('Color', 'c', {'7DT01': [missing], '7DT02': ['g', None, '']}, filtinfo)
+    assert bad.errors and f'{missing} not installed' in bad.errors[0] and bad.filters_by_unit['7DT02'] == ['g']
     assert bad.file_name == 'c.colormode'
     rows = modebuild.filter_summary(built)
     assert [r['filter'] for r in rows][0] == 'g' and rows[0]['slots'] == 3
