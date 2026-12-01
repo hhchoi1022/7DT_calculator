@@ -157,7 +157,8 @@ never copy its contents into the repo (some files hold credentials). Mode files 
   (frames per filter in one epoch), target_epoch and cadence (days between epochs, 0 = free; the default
   is read from 'cadence=7d' in the NOTE); a target set may be split into parts, each with its own
   values (`make_target_plans`, part keys `project|target#n`, frames compared with NUM_FRAMES as a whole);
-  one epoch lasts `phase2.epoch_hours` (exposure x orders
+  one epoch lasts `phase2.epoch_hours` (exposure x orders, plus for projects with dither_arcsec > 0 one mount
+  offset of `dither` s from data/overhead.json before every frame and one reset, as TCSpy dithers
   plus the overhead model of one visit, cached per mode / exptime / count). `make_target_plan` marks the
   nights of the range (Moon condition optional) on which the target's longest interval above the limit (inside
   its timed window, if any, and inside the range's times) holds one epoch; blocking issues (not enough

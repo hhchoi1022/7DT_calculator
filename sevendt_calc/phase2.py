@@ -645,20 +645,26 @@ def target_rows(requests: list) -> list:
 _EPOCH_CACHE: dict = {}
 
 
-def epoch_hours(t: RequestTarget, count: int, oh_config: oh.OverheadConfig | None = None) -> float:
-    """Hours of one visit of the target with `count` frames per filter (exposure plus the overhead model)."""
+def epoch_hours(t: RequestTarget, count: int, oh_config: oh.OverheadConfig | None = None, dither: bool = False) -> float:
+    """
+    Hours of one visit of the target with `count` frames per filter (exposure plus the overhead model). With
+    `dither`, one mount offset before every frame of every filter plus one reset at the end (TCSpy dithering).
+    """
     if t.exptime is None or count < 1:
         return 0.0
-    key = (t.mode, t.submode, float(t.exptime), int(count))
+    key = (t.mode, t.submode, float(t.exptime), int(count), bool(dither))
     if key not in _EPOCH_CACHE:
+        cfg = oh_config or oh.OverheadConfig.load()
         if t.obsmode is None:
-            _EPOCH_CACHE[key] = float(t.exptime) * int(count) * max(t.n_orders, 1) / 3600.0
+            hours = float(t.exptime) * int(count) * max(t.n_orders, 1) / 3600.0
         else:
-            cfg = oh_config or oh.OverheadConfig.load()
             try:
-                _EPOCH_CACHE[key] = oh.estimate([oh.ObsRequest(t.label or 'target', float(t.exptime), int(count), t.obsmode, config=cfg)], cfg).total / 3600.0
+                hours = oh.estimate([oh.ObsRequest(t.label or 'target', float(t.exptime), int(count), t.obsmode, config=cfg)], cfg).total / 3600.0
             except ValueError:
-                _EPOCH_CACHE[key] = float(t.exptime) * int(count) * max(t.n_orders, 1) / 3600.0
+                hours = float(t.exptime) * int(count) * max(t.n_orders, 1) / 3600.0
+        if dither:
+            hours += (int(count) * max(t.n_orders, 1) + 1) * float(cfg.dither) / 3600.0
+        _EPOCH_CACHE[key] = hours
     return _EPOCH_CACHE[key]
 
 
@@ -797,10 +803,11 @@ def default_target_settings(req: RequestFile, t: RequestTarget, table: NightTabl
         for lo, hi in table.target_intervals(i, j, respect_dates=False):
             best = max(best, hi - lo)
     count, epochs = frames, 1
-    if best > 0 and epoch_hours(t, frames) > best:
+    dither = req.dither_arcsec > 0
+    if best > 0 and epoch_hours(t, frames, dither=dither) > best:
         for epochs in range(2, frames + 1):
             count = math.ceil(frames / epochs)
-            if epoch_hours(t, count) <= best:
+            if epoch_hours(t, count, dither=dither) <= best:
                 break
     enabled = req.observation != 'ToO' and t.has_coordinates and t.exptime is not None and t.nframes is not None
     m = re.search(r'cadence\s*[=:]?\s*(\d+)\s*(?:d\b|days?)', t.note, re.I)
@@ -874,7 +881,7 @@ def make_target_plan(req: RequestFile, j: int, table: NightTable, settings: Targ
     n = len(table.dates)
     grid = table.grid
     issues, warnings = [], []
-    epoch_h = epoch_hours(t, settings.count, oh_config) if settings.count >= 1 else 0.0
+    epoch_h = epoch_hours(t, settings.count, oh_config, dither=req.dither_arcsec > 0) if settings.count >= 1 else 0.0
     bounds = settings.bounds_jd(grid)
     night_start = grid.start_jd
     in_range = np.zeros(n, bool)

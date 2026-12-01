@@ -410,7 +410,8 @@ def simulation_fingerprint(folder: str, key: tuple, sun_alt: float) -> str:
     f = Path(folder)
     h = hashlib.sha256()
     files = sorted(f.glob('*.txt')) + [f / phase2.SCHEDULE_FILE, f / phase2.MAPPING_FILE, Path(trigger.PROJECTS_JSON),
-                                       Path(trigger.PROJECTS_JSON).parent / 'fixed_programmes.json', Path(simulate.__file__), Path(phase2.__file__)]
+                                       Path(trigger.PROJECTS_JSON).parent / 'fixed_programmes.json', Path(trigger.PROJECTS_JSON).parent / 'overhead.json',
+                                       Path(simulate.__file__), Path(phase2.__file__)]
     for p in files:
         if p.is_file():
             h.update(p.name.encode())

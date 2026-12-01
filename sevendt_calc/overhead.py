@@ -55,6 +55,7 @@ class OverheadConfig:
     dispatch: float = 0.0                     # per target: observation setup and hand-over to the next target
     autofocus_history_duration_min: float = 60.0
     autofocus_modes: tuple = ('Spec/specred',)    # Mode/submode labels that autofocus once per filter; all others never
+    dither: float = 3.0                       # one dithering move of the mount (before every frame when dithering, plus one reset)
     source: str = ''
 
     @classmethod
@@ -62,7 +63,7 @@ class OverheadConfig:
         path = Path(path)
         with open(path, 'r') as f:
             raw = json.load(f)
-        kwargs = {k: float(raw[k]) for k in ('autofocus', 'filter_change', 'slewing', 'readout', 'dispatch', 'autofocus_history_duration_min') if k in raw}
+        kwargs = {k: float(raw[k]) for k in ('autofocus', 'filter_change', 'slewing', 'readout', 'dispatch', 'autofocus_history_duration_min', 'dither') if k in raw}
         if 'autofocus_modes' in raw:
             kwargs['autofocus_modes'] = tuple(str(m) for m in raw['autofocus_modes'])
         return cls(source=str(path), **kwargs)

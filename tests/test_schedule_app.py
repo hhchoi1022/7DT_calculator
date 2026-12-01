@@ -146,6 +146,9 @@ def test_nights_and_plan():
     assert abs(table.hours[0, 0] - np.nansum(table.ends[0, 0] - table.starts[0, 0])) < 1e-9
     t0 = req.targets[0]
     assert phase2.epoch_hours(t0, 9) > 9 * 100 * 2 / 3600 and phase2.epoch_hours(t0, 9) == phase2.epoch_hours(t0, 9)
+    from sevendt_calc import overhead as oh
+    extra = phase2.epoch_hours(t0, 9, dither=True) - phase2.epoch_hours(t0, 9)
+    assert abs(extra - (9 * 2 + 1) * oh.OverheadConfig.load().dither / 3600) < 1e-9          # a move before every frame of both orders, one reset
     s0 = phase2.default_target_settings(req, t0, table, 0)
     assert s0.start_night == date(2026, 12, 1) and s0.end_night == date(2027, 8, 31) and s0.count * s0.epochs >= 9 and s0.enabled
     assert not phase2.default_target_settings(req, req.targets[2], table, 2).enabled          # no exposure time: not scheduled

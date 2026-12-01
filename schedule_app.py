@@ -43,7 +43,7 @@ def base_frame(requests: list, settings: dict) -> pd.DataFrame:
             for n, s in enumerate(parts, start=1):
                 exposure_h = (t.exptime or 0.0) * s.count * s.epochs * max(t.n_orders, 1) / 3600.0
                 rows.append({'key': phase2.part_key(k, n), 'Project': req.key, 'PI': req.lead_pi, 'Target': t.display, 'Part': f'{n}/{len(parts)}' if len(parts) > 1 else '',
-                             'Total exptime (h)': round(exposure_h, 2), 'With overhead (h)': round(phase2.epoch_hours(t, s.count) * s.epochs, 2),
+                             'Total exptime (h)': round(exposure_h, 2), 'With overhead (h)': round(phase2.epoch_hours(t, s.count, dither=req.dither_arcsec > 0) * s.epochs, 2),
                              'Type': t.target_type, 'Mode': t.mode_text, 'Sky': req.sky_background,
                              'RA (°)': None if t.ra is None else round(t.ra, 4), 'Dec (°)': None if t.dec is None else round(t.dec, 4),
                              'Exptime (s)': t.exptime, 'Requested frames': t.nframes, 'Requested (with overheads) (h)': round(t.total_s / 3600.0, 2), 'dither_arcsec': req.dither_arcsec,
