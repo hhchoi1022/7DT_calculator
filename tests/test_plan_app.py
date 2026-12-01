@@ -40,7 +40,7 @@ def test_viewer_needs_a_key(projects_file):
     if not phase2.requests_dir().is_dir():
         return
     at = _run()
-    assert not at.exception and at.title[0].value == '7DT Schedule' and any('Enter your Project ID' in i.value for i in at.info)
+    assert not at.exception and at.title[0].value == '7DT Open Time Schedule' and any('Enter your Project ID' in i.value for i in at.info)
     bad = _run('26007', 'wrong-key')
     assert not bad.exception and any('does not match' in e.value for e in bad.error) and not bad.subheader
     unknown = _run('26999', 'wrong-key')

@@ -1,5 +1,5 @@
 """
-7DT Schedule viewer (read-only, for the PIs of the open-time programme): with their Project ID and key a PI
+7DT Open Time Schedule viewer (read-only, for the PIs of the open-time programme): with their Project ID and key a PI
 sees how their requested targets are planned (dates, frames per epoch, epochs, assumed nights) and the
 visibility of their targets; the other programmes appear only as anonymous "another programme has an
 epoch" marks. The admin key shows every programme like the operator's page, without editing.
@@ -24,7 +24,7 @@ from sevendt_calc import keyguard, phase2, trigger
 from sevendt_calc import visibility as vis
 from ui_common import feedback_note, live_config, live_text_input, site_key
 
-st.set_page_config(page_title='7DT Schedule', page_icon='📅', layout='wide')
+st.set_page_config(page_title='7DT Open Time Schedule', page_icon='📅', layout='wide')
 
 
 # ------------------------------------------------------------------ pieces
@@ -252,7 +252,7 @@ def count_wrong_key(scopes: list[str], pid: str, key: str) -> None:
 # ------------------------------------------------------------------ main
 def main():
     feedback_note()
-    st.title('7DT Schedule')
+    st.title('7DT Open Time Schedule')
     cfg = live_config()
     key, sun_alt = site_key(cfg['site']), cfg['constraints'].sun_alt
     warm_program_data(key, sun_alt)
@@ -270,6 +270,9 @@ def main():
         pid = live_text_input('Project ID', key='pl_pid', placeholder='e.g. 26007', help='Your 5-digit Project ID')
     with c2:
         pkey = live_text_input('Project key', key='pl_key', password=True, help='The key you received with your allocation')
+        with st.container(horizontal=True, horizontal_alignment='right'):
+            st.button('Check observation status [Will be activated soon]', key='pl_status', disabled=True, width='content',
+                      help='Observation progress of your targets; coming soon.')
     st.caption(f'Open-time programme {phase2.PROGRAM_START} to {phase2.PROGRAM_END} · dates are local nights (evening date), times UTC · {saved_text(folder)}.')
     note = read_operator_note(folder)
     if note:
