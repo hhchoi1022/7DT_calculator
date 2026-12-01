@@ -70,7 +70,7 @@ def project_header(req: phase2.RequestFile, plans: dict, dates: list) -> None:
     st.caption(f'PI {req.pi} · {req.observation} · {req.mode} {req.submodes} · sky background {req.sky_background} · dither {req.dither_arcsec:g}"')
     m = st.columns(6)
     m[0].metric('Allocated', f'{req.allocated_hours:.1f} h' if req.allocated_hours is not None else 'n/a')
-    m[1].metric('Requested', f'{req.total_h:.1f} h')
+    m[1].metric('Requested (with overheads)', f'{req.total_h:.1f} h')
     m[2].metric('Planned (with overheads)', f'{planned:.1f} h')
     m[3].metric('Expected observations', f'{int(sum(p.n_placed for p in on))} of {int(sum(p.settings.epochs for p in on))}')
     m[4].metric('First expected observation', dates[nights[0]].isoformat() if nights.size else '-')

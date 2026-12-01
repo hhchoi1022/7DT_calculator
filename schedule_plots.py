@@ -380,7 +380,7 @@ def projects_table(requests: list, plans: dict, dates: list) -> pd.DataFrame:
         else:
             status = 'OK'
         rows.append({'Project': req.key, 'PI': req.lead_pi, 'Request type': req.observation, 'Mode': req.mode, 'Submode': req.submodes, 'Sky brightness': req.sky_background,
-                     'Allocated (h)': req.allocated_hours, 'Requested (h)': round(req.total_h, 1), 'Planned exposure (h)': round(exposure, 1), 'Planned total (h)': round(planned, 1),
+                     'Allocated (h)': req.allocated_hours, 'Requested (with overheads) (h)': round(req.total_h, 1), 'Planned exposure (h)': round(exposure, 1), 'Planned (with overheads) (h)': round(planned, 1),
                      'Within allocation': '' if req.allocated_hours is None else ('no' if over else 'yes'),
                      'Targets': len(req.targets), 'Rows scheduled': len(on), 'Epochs': int(sum(p.n_placed for p in on)),
                      'First epoch': dates[nights[0]].isoformat() if nights.size else '', 'Last epoch': dates[nights[-1]].isoformat() if nights.size else '',

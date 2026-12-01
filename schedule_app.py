@@ -46,7 +46,7 @@ def base_frame(requests: list, settings: dict) -> pd.DataFrame:
                              'Total exptime (h)': round(exposure_h, 2), 'With overhead (h)': round(phase2.epoch_hours(t, s.count) * s.epochs, 2),
                              'Type': t.target_type, 'Mode': t.mode_text, 'Sky': req.sky_background,
                              'RA (°)': None if t.ra is None else round(t.ra, 4), 'Dec (°)': None if t.dec is None else round(t.dec, 4),
-                             'Exptime (s)': t.exptime, 'Requested frames': t.nframes, 'Requested (h)': round(t.total_s / 3600.0, 2), 'dither_arcsec': req.dither_arcsec,
+                             'Exptime (s)': t.exptime, 'Requested frames': t.nframes, 'Requested (with overheads) (h)': round(t.total_s / 3600.0, 2), 'dither_arcsec': req.dither_arcsec,
                              'obs_window_start': t.window_starts_text.replace('T', ' '), 'obs_window_end': t.window_ends_text.replace('T', ' '), 'Requester_note': t.note,
                              'obs_starttime': s.start_text.replace('T', ' '), 'obs_endtime': s.end_text.replace('T', ' '),
                              'count': int(s.count), 'target_epoch': int(s.epochs), 'cadence': int(s.cadence), 'scheduled': bool(s.enabled), 'Note': s.note})
@@ -132,7 +132,7 @@ def plan_section(requests: list, tables: dict) -> tuple[dict, bool]:
     column_config = {
         'key': None, 'RA (°)': st.column_config.NumberColumn(format='%.4f'), 'Dec (°)': st.column_config.NumberColumn(format='%.4f'),
         'Exptime (s)': st.column_config.NumberColumn(format='%g'),
-        'dither_arcsec': st.column_config.NumberColumn(format='%.0f'), 'Requested (h)': st.column_config.NumberColumn(format='%.2f'),
+        'dither_arcsec': st.column_config.NumberColumn(format='%.0f'), 'Requested (with overheads) (h)': st.column_config.NumberColumn(format='%.2f'),
         'obs_starttime': st.column_config.TextColumn('obs_starttime', validate=DATE_PATTERN, required=True, width='medium',
                                                      help='UTC, typed as YYYY-MM-DD (the whole local night of that date) or YYYY-MM-DD HH:MM (start exactly there, e.g. 2027-03-05 00:30). '
                                                           'Several ranges: separate the starts with commas and list the matching ends in obs_endtime.'),
