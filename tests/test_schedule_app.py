@@ -307,3 +307,23 @@ def test_schedule_page_runs():
     assert at.title[0].value == '7DT Scheduling' and at.selectbox[0].value
     assert [h.value for h in at.subheader] == ['Targets and plan', 'Project summary', 'Visibility of the targets', 'All projects', 'Simulated scheduling', 'Save and export', 'Export the observation list']
     assert at.multiselect[0].label == 'Projects' and at.multiselect[1].label == 'Targets' and at.multiselect[1].value
+
+
+def test_rebuild_schedule_from_sheet(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('rebuild', Path(__file__).resolve().parent.parent / 'scripts' / 'rebuild_schedule_from_sheet.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    twice = SAMPLE.replace('OBJ_NAME: bad', 'OBJ_NAME: NGC 253').replace('OBS_WINDOW: 2027-01-01 - 2026-12-01', 'OBS_WINDOW: 2027-08-01 to 2027-08-31')
+    req = phase2.parse_request(twice, 'x.txt')
+    req.project_id = req.project_id or '26099'
+    phase2.compute_times(req)
+    rows = [{'program_id': req.key, 'objname': 'NGC253', 'starttime': '2026-12-02', 'endtime': '2026-12-05', 'count': '3', 'target_count': '2', 'cadence': '1', 'note': 'None'},
+            {'program_id': req.key, 'objname': 'NGC253', 'starttime': '2026-12-20', 'endtime': '2026-12-25', 'count': '3', 'target_count': '1', 'cadence': '0', 'note': 'late'},
+            {'program_id': req.key, 'objname': 'NGC_253', 'starttime': '2027-08-03', 'endtime': '2027-08-10', 'count': '4', 'target_count': '2', 'cadence': '0', 'note': 'None'},
+            {'program_id': req.key, 'objname': 'unknown', 'starttime': '2027-01-01', 'endtime': '2027-01-02', 'count': '1', 'target_count': '1', 'cadence': '0', 'note': 'None'}]
+    settings, report = mod.rebuild(rows, [req])
+    k1, k2, k3 = (phase2.target_key(req, t) for t in req.targets)
+    assert [p.count for p in settings[k1]] == [3, 3] and settings[k1][1].note == 'late' and settings[k1][0].cadence == 1
+    assert [p.count for p in settings[k3]] == [4] and settings[k3][0].start_night == date(2027, 8, 3)          # August row -> the set whose window holds it
+    assert not settings[k2][0].enabled and any('not in the sheet' in r for r in report) and any('unknown' in r for r in report)
