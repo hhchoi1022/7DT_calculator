@@ -25,7 +25,7 @@ chmod 600 data/projects.json
 PYTHONNOUSERSITE=1 MPLBACKEND=Agg ~/anaconda3/envs/7dtcalc/bin/python -c "from sevendt_calc import phase2; d=phase2.requests_dir(); print(d, len(list(d.glob('*.txt'))), (d/'schedule.json').is_file())"
 ```
 
-스케줄 데이터(`Opentime/2612`)와 키 파일은 lyman에서 이 서버(147.46.40.62)로 보냅니다. lyman에서:
+스케줄 데이터(`Opentime/2612`)와 키 파일은 lyman에서 이 서버(147.46.40.62, ssh 포트 7777)로 보냅니다. lyman에서:
 
 ```bash
 cd /home/hhchoi1022/code/7DT_calculator_v2
@@ -36,9 +36,9 @@ scripts/push_opentime.sh --keys     # + data/projects.json (키를 바꿨을 때
 스크립트가 하는 일은 아래 명령과 같습니다.
 
 ```bash
-ssh dtak@147.46.40.62 "mkdir -p /home/dtak/7DT_calculator/Opentime"
-scp -rp /home/hhchoi1022/code/7DT_calculator_v2/Opentime/2612 dtak@147.46.40.62:/home/dtak/7DT_calculator/Opentime/
-scp -p /home/hhchoi1022/code/7DT_calculator_v2/data/projects.json dtak@147.46.40.62:/home/dtak/7DT_calculator/data/projects.json
+ssh -p 7777 dtak@147.46.40.62 "mkdir -p /home/dtak/7DT_calculator/Opentime"
+scp -P 7777 -rp /home/hhchoi1022/code/7DT_calculator_v2/Opentime/2612 dtak@147.46.40.62:/home/dtak/7DT_calculator/Opentime/
+scp -P 7777 -p /home/hhchoi1022/code/7DT_calculator_v2/data/projects.json dtak@147.46.40.62:/home/dtak/7DT_calculator/data/projects.json
 ```
 
 조회 페이지는 파일 수정 시각을 보고 다시 읽으므로, 데이터만 보낸 경우 재시작은 필요 없습니다 (코드를 pull 했을 때만 재시작).

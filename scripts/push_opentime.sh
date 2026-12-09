@@ -8,13 +8,14 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REMOTE="${REMOTE:-dtak@147.46.40.62}"
 REMOTE_DIR="${REMOTE_DIR:-/home/dtak/7DT_calculator}"
+SSH_PORT="${SSH_PORT:-7777}"
 PERIOD="${PERIOD:-2612}"
 
-ssh "$REMOTE" "mkdir -p '$REMOTE_DIR/Opentime'"
-scp -rp "$HERE/Opentime/$PERIOD" "$REMOTE:$REMOTE_DIR/Opentime/"
+ssh -p "$SSH_PORT" "$REMOTE" "mkdir -p '$REMOTE_DIR/Opentime'"
+scp -P "$SSH_PORT" -rp "$HERE/Opentime/$PERIOD" "$REMOTE:$REMOTE_DIR/Opentime/"
 echo "sent Opentime/$PERIOD -> $REMOTE:$REMOTE_DIR/Opentime/$PERIOD"
 if [ "${1:-}" = "--keys" ]; then
-    scp -p "$HERE/data/projects.json" "$REMOTE:$REMOTE_DIR/data/projects.json"
-    ssh "$REMOTE" "chmod 600 '$REMOTE_DIR/data/projects.json'"
+    scp -P "$SSH_PORT" -p "$HERE/data/projects.json" "$REMOTE:$REMOTE_DIR/data/projects.json"
+    ssh -p "$SSH_PORT" "$REMOTE" "chmod 600 '$REMOTE_DIR/data/projects.json'"
     echo "sent data/projects.json"
 fi
