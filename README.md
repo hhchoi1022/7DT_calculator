@@ -86,7 +86,8 @@ ui_common.py             shared Streamlit pieces: live_config(), target table wi
                          night/moon widgets, obsmode_selector() with the cached mode figure, spectrum upload helpers
 *_app.py                 one Streamlit page each (see table above); run_*.sh start them
 data/                    settings.json (configuration folder, sheet key, request folder), trigger.json (request page), depth model JSON, overhead.json, public_modes.json, final_tiles.txt, transmission/, templates/, samples
-Opentime/<period>/       symlink to the Phase-2 folder on the shared mount (/lyman/data1/7dt/opentime/<period>: request files *.txt, optional mapping.json, the saved schedule.json and backup/); git-ignored (PI e-mails)
+Opentime/<period>/       the Phase-2 folder (request files *.txt, optional mapping.json, the saved schedule.json, program_notes.json, simulation/ cache, backup/);
+                         git-ignored (PI e-mails); never under the lsyncd-managed /lyman/data1/7dt (it was wiped there once); sent to the public server with scripts/push_opentime.sh
 docs/deploy_schedule_viewer.md   how the public server (7ds.snu.ac.kr) runs the Schedule viewer behind its HTTPS proxy
 data/cache/              generated (mode figures); git-ignored
 scripts/fetch_templates.py   rebuilds data/templates from public sources (Pickles, Kinney-Calzetti, Nugent, QSO)
@@ -222,8 +223,8 @@ never copy its contents into the repo (some files hold credentials). Mode files 
   the top of the viewer; the admin key with a Project ID shows exactly that PI's view. A note on each
   programme (`program_notes.json` in the request folder) is shown to its PI above the plan and can be
   added / edited on the viewer with the admin key. The operator page
-  runs on lyman (internal network only); the viewer runs on the public server behind HTTPS and reads the
-  same folder over the shared mount (`docs/deploy_schedule_viewer.md`).
+  runs on lyman (internal network only); the viewer runs on the public server behind HTTPS on a copy of
+  `Opentime/<period>` sent by `scripts/push_opentime.sh` (`docs/deploy_schedule_viewer.md`).
 - Scheduling page: the editable plan table comes first (`st.data_editor` with a key and fixed rows: in
   Streamlit 1.64 such an editor keeps its identity across pure value changes, so the input frame is rebuilt
   every run with live totals (Total exptime, With overhead) without losing edits or scroll; the key is
